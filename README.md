@@ -34,8 +34,10 @@ Data-Analysis/
 │   ├── 03_Regression.ipynb             profit prediction (Linear Regression, Random Forest)
 │   ├── 04_Classification.ipynb         loss prediction (Logistic Regression, Random Forest)
 │   └── 05_Clustering.ipynb             order segmentation (K-Means, Agglomerative)
-├── src/
-│   └── classification.py               standalone, reproducible classification pipeline
+├── src/                                standalone, reproducible pipelines (no Jupyter needed)
+│   ├── classification.py
+│   ├── clustering.py
+│   └── regression.py
 ├── outputs/
 │   ├── Final_Transaction_Classification.csv   Tableau file: one row per transaction line,
 │   │                                          predictions of all models + order cluster
@@ -55,12 +57,17 @@ pip install -r requirements.txt
 
 Then open the notebooks in the `notebooks/` folder and run them from top to bottom (each notebook is independent and locates the dataset automatically). The recommended order is 01 → 05.
 
-The classification pipeline can also be run without Jupyter:
+Each machine learning task can also be run without Jupyter. The scripts reproduce the final results of the notebooks exactly:
 
 ```bash
-python src/classification.py            # prints the final 2024 test metrics
-python src/classification.py --export   # also writes predictions and models to outputs/
+python src/classification.py               # final 2024 metrics of the discount rule, Logistic Regression and Random Forest
+python src/regression.py                   # final 2024 metrics of the baseline, Linear Regression and Random Forest
+python src/regression.py --tune            # repeat the Random Forest hyperparameter search
+python src/clustering.py                   # K-Means and Agglomerative evaluation, stability and cluster profiles
+python src/clustering.py --evaluate-k      # compare K = 2..10 for both algorithms
 ```
+
+Add `--export` to any script to write its results to `outputs/`.
 
 ## Methodology highlights
 
@@ -85,12 +92,3 @@ python src/classification.py --export   # also writes predictions and models to 
 - Models are intended to support a **human review** of proposed discounts, not to refuse sales automatically.
 - Limitations (historical sample data, no product cost information, associations rather than causal effects) are documented in each notebook.
 
-## Team
-
-| Member | Main responsibility |
-|---|---|
-| Christel Abboud | Classification (notebook 04, `src/classification.py`) |
-| Darine Abdul Fattah | Clustering (notebook 05), regression (notebook 03) |
-| Both | Data inspection and exploratory analysis (notebooks 01–02), Tableau dashboards, report |
-
-The detailed task table is included in the report.
