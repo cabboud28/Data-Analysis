@@ -1,1 +1,96 @@
-# Data-Analysis
+# Superstore Profitability Analysis
+
+Final project for **Data Analysis and Visualization (PROG503-EC10)**, Université Antonine.
+
+The project investigates **what makes a retail transaction profitable or loss-making** in the Superstore dataset, using exploratory statistics and three families of machine learning techniques:
+
+| Task | Question | Algorithms |
+|---|---|---|
+| **Classification** | Can we predict, at the time of sale, whether a transaction will generate a loss? | Logistic Regression, Random Forest (+ discount-rule baseline) |
+| **Clustering** | Which order profiles exist, and which of them concentrate the losses? | K-Means, Agglomerative (hierarchical) clustering |
+| **Regression** | How much profit will a transaction generate? | Linear Regression, Random Forest Regressor |
+
+The results are visualized in **Tableau** dashboards.
+
+## Dataset
+
+`data/Superstore.xls` (Tableau sample dataset), three sheets:
+
+- **Orders**: 10,194 transaction lines, 5,111 orders, 804 customers, 1,862 products, January 2021 to December 2024 (United States and Canada);
+- **Returns**: 296 returned orders (800 rows including duplicates);
+- **People**: regional managers.
+
+Target used throughout the project: a transaction line is **loss-making** when `Profit < 0` (1,901 lines, 18.65%).
+
+## Repository structure
+
+```
+Data-Analysis/
+├── data/
+│   └── Superstore.xls
+├── notebooks/
+│   ├── 01_Data_Inspection.ipynb        data quality, exploratory analysis, statistical tests
+│   ├── 02_Exploratory_Analysis.ipynb   explanatory OLS regression and diagnostics
+│   ├── 03_Regression.ipynb             profit prediction (Linear Regression, Random Forest)
+│   ├── 04_Classification.ipynb         loss prediction (Logistic Regression, Random Forest)
+│   └── 05_Clustering.ipynb             order segmentation (K-Means, Agglomerative)
+├── src/
+│   └── classification.py               standalone, reproducible classification pipeline
+├── outputs/
+│   ├── Final_Transaction_Classification.csv   Tableau file: one row per transaction line,
+│   │                                          predictions of all models + order cluster
+│   ├── Final_Order_Clustering.csv             one row per order with its clusters
+│   └── models/classification_models.joblib    fitted classification models
+├── requirements.txt
+└── README.md
+```
+
+## How to run
+
+Python 3.11 or later is recommended.
+
+```bash
+pip install -r requirements.txt
+```
+
+Then open the notebooks in the `notebooks/` folder and run them from top to bottom (each notebook is independent and locates the dataset automatically). The recommended order is 01 → 05.
+
+The classification pipeline can also be run without Jupyter:
+
+```bash
+python src/classification.py            # prints the final 2024 test metrics
+python src/classification.py --export   # also writes predictions and models to outputs/
+```
+
+## Methodology highlights
+
+- **Chronological evaluation:** models are developed on 2021–2023 and evaluated once on 2024, the same split for regression and classification. Lines of the same order are never split between training and testing.
+- **Time-aware cross-validation** (classification): four expanding-window folds inside 2021–2023 for model selection, tuning, calibration and threshold choice.
+- **Leakage prevention:** `Profit`, ship dates, returns and customer identifiers are never used as predictors.
+- **Baselines:** every model is compared with a naive baseline (mean profit, majority class, or a discount business rule).
+
+## Main results
+
+| Task | Best model | Key result on unseen 2024 data |
+|---|---|---|
+| Classification | Random Forest (tuned, calibrated) | F1 = 0.874, recall = 90.8%, precision = 84.2%, ROC-AUC = 0.990; flags 97.9% of the 2024 loss amount |
+| Regression | Random Forest Regressor (tuned) | MAE = $18.6, RMSE = $104.3, R² = 0.81 |
+| Clustering | K-Means, K = 3 (order level) | Silhouette = 0.50, stability ARI = 0.98; a "heavy-discount" cluster (10% of orders) has a 98% loss rate |
+
+**Key business finding:** losses are driven by discounts above 20%, and discounts are set by a **state-level policy** (state × sub-category explains 99.6% of the discount). A limited number of states discount almost every sale, and they concentrate most of the losses.
+
+## Ethics and privacy
+
+- No customer name or identifier is used as a predictor or exported to the Tableau files.
+- Models are intended to support a **human review** of proposed discounts, not to refuse sales automatically.
+- Limitations (historical sample data, no product cost information, associations rather than causal effects) are documented in each notebook.
+
+## Team
+
+| Member | Main responsibility |
+|---|---|
+| Christel Abboud | Classification (notebook 04, `src/classification.py`) |
+| Darine Abdul Fattah | Clustering (notebook 05), regression (notebook 03) |
+| Both | Data inspection and exploratory analysis (notebooks 01–02), Tableau dashboards, report |
+
+The detailed task table is included in the report.
