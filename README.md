@@ -33,7 +33,7 @@ Data-Analysis/
 │   ├── 02_Exploratory_Analysis.ipynb   explanatory OLS regression and diagnostics
 │   ├── 03_Regression.ipynb             profit prediction (Linear Regression, Random Forest)
 │   ├── 04_Classification.ipynb         loss prediction (Logistic Regression, Random Forest)
-│   └── 05_Clustering.ipynb             order segmentation (K-Means, Agglomerative)
+│   └── 05_Clustering.ipynb             segmentation: preliminary (lines) + final (orders), K-Means vs Agglomerative
 ├── src/                                standalone, reproducible pipelines (no Jupyter needed)
 │   ├── classification.py
 │   ├── clustering.py
@@ -44,6 +44,7 @@ Data-Analysis/
 │   ├── Final_Order_Clustering.csv             one row per order with its clusters
 │   └── models/classification_models.joblib    fitted classification models
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
@@ -72,9 +73,10 @@ Add `--export` to any script to write its results to `outputs/`.
 ## Methodology highlights
 
 - **Chronological evaluation:** models are developed on 2021–2023 and evaluated once on 2024, the same split for regression and classification. Lines of the same order are never split between training and testing.
-- **Time-aware cross-validation** (classification): four expanding-window folds inside 2021–2023 for model selection, tuning, calibration and threshold choice.
+- **Time-aware cross-validation:** classification uses four expanding-window folds aligned on dates inside 2021–2023 (model selection, tuning, calibration and threshold choice); regression uses a five-fold `TimeSeriesSplit` (a check in notebook 03 shows that the few orders split at fold boundaries, 0.3% of validation lines, do not change the results).
 - **Leakage prevention:** `Profit`, ship dates, returns and customer identifiers are never used as predictors.
-- **Baselines:** every model is compared with a naive baseline (mean profit, majority class, or a discount business rule).
+- **Baselines:** every supervised model is compared with a naive baseline (mean profit for regression; majority class and a discount business rule for classification).
+- **Clustering evaluation:** silhouette, Davies-Bouldin, Calinski-Harabasz and Dunn indices, inertia, execution time, and stability measured with the Adjusted Rand Index; profitability is used only to describe the clusters, never to build them.
 
 ## Main results
 
