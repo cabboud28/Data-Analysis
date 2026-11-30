@@ -1,14 +1,24 @@
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-joblib
-statsmodels
-scipy
-patsy
-xlrd
-python-calamine
-openpyxl
-jupyter
-ipykernel
+# Superstore Profitability Analysis - Python dependencies
+#
+# Tested environment (all notebooks and scripts run from top to bottom without errors):
+#   Python 3.11.9, Windows 10
+#   pandas 3.0.6, numpy 2.4.6, scikit-learn 1.9.1, scipy 1.17.1, statsmodels 0.15.0,
+#   matplotlib 3.11.2, seaborn 0.13.2, joblib 1.6.0, patsy 1.0.3, python-calamine 0.10.0,
+#   xlrd 2.0.2, openpyxl 3.1.5, jupyter 1.1.1, ipykernel 7.4.0
+#
+# Minimum versions are the tested ones; the upper bounds avoid untested major releases.
+
+pandas>=3.0.6,<4
+numpy>=2.4.6,<3
+matplotlib>=3.11.2,<4
+seaborn>=0.13.2,<0.14
+scikit-learn>=1.9.1,<2
+joblib>=1.6.0,<2
+statsmodels>=0.15.0,<0.16
+scipy>=1.17.1,<2
+patsy>=1.0.3,<2
+xlrd>=2.0.2,<3
+python-calamine>=0.10.0,<1
+openpyxl>=3.1.5,<4
+jupyter>=1.1.1,<2
+ipykernel>=7.4.0,<8
